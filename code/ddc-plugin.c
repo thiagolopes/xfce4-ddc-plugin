@@ -34,7 +34,7 @@ ddc_plugin_about(XfcePanelPlugin *plugin, XfceDDC *ddc)
     };
     gtk_show_about_dialog(NULL,
                           "logo-icon-name", "video-display",
-                          "license", xfce_get_license_text (XFCE_LICENSE_TEXT_BSD),
+                          "license", xfce_get_license_text(XFCE_LICENSE_TEXT_BSD),
                           "version", VERSION_FULL,
                           "program-name", PACKAGE_NAME,
                           "comments", _("DDC"),
@@ -43,6 +43,7 @@ ddc_plugin_about(XfcePanelPlugin *plugin, XfceDDC *ddc)
                           "authors", about_data, NULL);
 }
 
+#define BACKLIGTH_MAGIC_CODE 0x10
 
 static void
 ddc_set_percent(GtkWidget *widget, gpointer perc_data)
@@ -66,7 +67,7 @@ ddc_set_percent(GtkWidget *widget, gpointer perc_data)
 
     /* DDCA_Non_Table_Vcp_Value val; */
     /* ddca_get_non_table_vcp_value(conn, 0x10, &val); */
-    ddca_set_non_table_vcp_value(conn, 0x10, 0x00, perc);
+    ddca_set_non_table_vcp_value(conn, BACKLIGTH_MAGIC_CODE, 0x00, perc);
 
  exit:
     ddca_free_display_info_list(dlist);
@@ -123,8 +124,9 @@ ddc_construct(XfcePanelPlugin *plugin)
         const char *detail = "Error on DDC start";
         DDCA_Error_Detail *err = ddca_get_error_detail();
         if (err != NULL) {
-            if (err->detail != NULL)
+            if (err->detail != NULL) {
                 detail = err->detail;
+            }
             ddca_free_error_detail(err);
         }
         strncpy(ddc->error_msg, detail, sizeof(ddc->error_msg) - 1);
@@ -162,5 +164,5 @@ ddc_construct(XfcePanelPlugin *plugin)
 
     // about
     g_signal_connect(plugin, "about", G_CALLBACK(ddc_plugin_about), ddc);
-    xfce_panel_plugin_menu_show_about (plugin);
+    xfce_panel_plugin_menu_show_about(plugin);
 }
